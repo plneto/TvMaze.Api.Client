@@ -1,6 +1,6 @@
 using System.Net;
-using AutoFixture;
 using TvMaze.Api.Client.Tests.Fakes;
+using TvMaze.Api.Client.Tests.TestData;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
@@ -8,13 +8,11 @@ namespace TvMaze.Api.Client.Tests;
 
 public class EpisodesEndpointTests
 {
-    private readonly Fixture _fixture;
     private readonly FakeHttpMessageHandler _handler;
     private readonly ITvMazeClient _tvMazeClient;
 
     public EpisodesEndpointTests()
     {
-        _fixture = new Fixture();
         _handler = new FakeHttpMessageHandler();
         _tvMazeClient = new TvMazeClient(new HttpClient(_handler));
     }
@@ -23,7 +21,7 @@ public class EpisodesEndpointTests
     public async Task GetEpisodeByIdAsync_ValidId_CallsCorrectUrl()
     {
         // arrange
-        var episodeId = _fixture.Create<int>();
+        const int episodeId = 4952;
 
         // act
         await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
@@ -36,8 +34,8 @@ public class EpisodesEndpointTests
     public async Task GetEpisodeByIdAsync_ValidId_ReturnsExpectedEpisode()
     {
         // arrange
-        var episodeId = _fixture.Create<int>();
-        var expectedEpisode = _fixture.Build<Episode>().Without(x => x.Embedded).Create();
+        const int episodeId = 4952;
+        var expectedEpisode = SampleModels.Episode();
 
         _handler.RespondWithJson(expectedEpisode, (int)HttpStatusCode.OK);
 
@@ -52,7 +50,7 @@ public class EpisodesEndpointTests
     public async Task GetEpisodeByIdAsync_ValidIdNotFound_ReturnsNull()
     {
         // arrange
-        var episodeId = _fixture.Create<int>();
+        const int episodeId = 4952;
 
         _handler.RespondWithJson("Not Found", (int)HttpStatusCode.NotFound);
 
