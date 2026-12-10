@@ -1,6 +1,5 @@
 using System.Net;
 using AutoFixture;
-using FluentAssertions;
 using Flurl.Http.Testing;
 using TvMaze.Api.Client.Models;
 using Xunit;
@@ -46,7 +45,7 @@ public class LookupEndpointTests : IDisposable
         var response = await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
 
         // assert
-        response.Should().BeEquivalentTo(expectedShow);
+        Assert.Equivalent(expectedShow, response);
     }
 
     [Fact]
@@ -61,7 +60,7 @@ public class LookupEndpointTests : IDisposable
         var response = await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 
     [Fact]
@@ -74,7 +73,7 @@ public class LookupEndpointTests : IDisposable
         Func<Task> action = () => _tvMazeClient.Lookup.GetShowByTvRageIdAsync(invalidTvRageId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -87,7 +86,7 @@ public class LookupEndpointTests : IDisposable
         Func<Task> action = () => _tvMazeClient.Lookup.GetShowByTheTvdbIdAsync(invalidTheTvdbId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -100,7 +99,7 @@ public class LookupEndpointTests : IDisposable
         Func<Task> action = () => _tvMazeClient.Lookup.GetShowByImdbIdAsync(invalidImdbId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentNullException>();
+        await Assert.ThrowsAnyAsync<ArgumentNullException>(action);
     }
 
     public void Dispose()

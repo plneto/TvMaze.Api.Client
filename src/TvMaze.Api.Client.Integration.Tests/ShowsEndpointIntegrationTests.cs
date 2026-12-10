@@ -1,4 +1,3 @@
-using FluentAssertions;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Models;
 using Xunit;
@@ -24,7 +23,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowMainInformationAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -37,7 +36,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowMainInformationAsync(showId, ShowEmbeddingFlags.Episodes);
 
         // assert
-        (response?.Embedded?.Episodes).Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response?.Embedded?.Episodes);
+        Assert.NotEmpty(response?.Embedded?.Episodes);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowMainInformationAsync(showId, ShowEmbeddingFlags.PreviousEpisode);
 
         // assert
-        (response?.Embedded?.PreviousEpisode).Should().NotBeNull();
+        Assert.NotNull(response?.Embedded?.PreviousEpisode);
     }
 
     [Fact]
@@ -63,7 +63,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowMainInformationAsync(showId, ShowEmbeddingFlags.Cast);
 
         // assert
-        (response?.Embedded?.Cast).Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response?.Embedded?.Cast);
+        Assert.NotEmpty(response?.Embedded?.Cast);
     }
 
     [Fact]
@@ -76,8 +77,10 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowMainInformationAsync(showId, ShowEmbeddingFlags.Episodes | ShowEmbeddingFlags.Cast);
 
         // assert
-        (response?.Embedded?.Episodes).Should().NotBeNull().And.NotBeEmpty();
-        (response?.Embedded?.Cast).Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response?.Embedded?.Episodes);
+        Assert.NotEmpty(response?.Embedded?.Episodes);
+        Assert.NotNull(response?.Embedded?.Cast);
+        Assert.NotEmpty(response?.Embedded?.Cast);
     }
 
     [Fact]
@@ -90,7 +93,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowMainInformationAsync(notFoundShowId);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 
     [Fact]
@@ -103,7 +106,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowMainInformationAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -116,7 +119,9 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowEpisodeListAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull().And.NotBeEmpty().And.NotContain(episode => episode.Type != EpisodeType.Regular);
+        Assert.NotNull(response);
+        Assert.NotEmpty(response);
+        Assert.DoesNotContain(response, episode => episode.Type != EpisodeType.Regular);
     }
 
     [Fact]
@@ -129,7 +134,9 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowEpisodeListAsync(validShowId, true);
 
         // assert
-        response.Should().NotBeNull().And.NotBeEmpty().And.Contain(episode => episode.Type != EpisodeType.Regular);
+        Assert.NotNull(response);
+        Assert.NotEmpty(response);
+        Assert.Contains(response, episode => episode.Type != EpisodeType.Regular);
     }
 
     [Fact]
@@ -142,7 +149,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowEpisodeListAsync(notFoundShowId);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -155,7 +163,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowEpisodeListAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -168,7 +176,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowSeasonsAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -181,7 +189,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowSeasonsAsync(notFoundShowId);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -194,7 +203,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowSeasonsAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -207,7 +216,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetSeasonEpisodesAsync(validSeasonId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -220,7 +229,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetSeasonEpisodesAsync(notFoundSeasonId);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -233,7 +243,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetSeasonEpisodesAsync(invalidSeasonId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -248,7 +258,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetEpisodeByNumberAsync(validShowId, validSeason, validEpisodeNumber);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -263,7 +273,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetEpisodeByNumberAsync(notFoundShowId, validSeason, validEpisodeNumber);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 
     [Theory]
@@ -276,7 +286,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetEpisodeByNumberAsync(showId, season, number);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -290,7 +300,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetEpisodesByDateAsync(validShowId, validDate);
 
         // assert
-        response.Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response);
+        Assert.NotEmpty(response);
     }
 
     [Fact]
@@ -304,7 +315,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetEpisodesByDateAsync(validShowId, dateWithNoEpisodes);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -318,7 +330,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetEpisodesByDateAsync(invalidShowId, validDate);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -331,7 +343,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowCastAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -344,7 +356,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowCastAsync(notFoundShowId);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -357,7 +370,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowCastAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -370,7 +383,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowCrewAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -383,7 +396,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowCrewAsync(notFoundShowId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -396,7 +409,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowCrewAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -409,7 +422,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowAkasAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response);
+        Assert.NotEmpty(response);
     }
 
     [Fact]
@@ -422,7 +436,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowAkasAsync(notFoundShowId);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -435,7 +450,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowAkasAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -448,7 +463,7 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowImagesAsync(validShowId);
 
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -461,7 +476,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowImagesAsync(notFoundShowId);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -474,7 +490,7 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowImagesAsync(invalidShowId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     [Fact]
@@ -487,7 +503,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowsAsync(validPage);
 
         // assert
-        response.Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response);
+        Assert.NotEmpty(response);
     }
 
     [Fact]
@@ -500,7 +517,8 @@ public class ShowsEndpointIntegrationTests
         var response = await _tvMazeClient.Shows.GetShowsAsync(notFoundPage);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Fact]
@@ -513,6 +531,6 @@ public class ShowsEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Shows.GetShowImagesAsync(invalidPage);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 }

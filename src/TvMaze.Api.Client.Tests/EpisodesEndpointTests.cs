@@ -1,6 +1,5 @@
 using System.Net;
 using AutoFixture;
-using FluentAssertions;
 using Flurl.Http.Testing;
 using TvMaze.Api.Client.Models;
 using Xunit;
@@ -46,7 +45,7 @@ public class EpisodesEndpointTests : IDisposable
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
 
         // assert
-        response.Should().BeEquivalentTo(expectedEpisode);
+        Assert.Equivalent(expectedEpisode, response);
     }
 
     [Fact]
@@ -61,7 +60,7 @@ public class EpisodesEndpointTests : IDisposable
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 
     [Fact]
@@ -74,7 +73,7 @@ public class EpisodesEndpointTests : IDisposable
         Func<Task> action = () => _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(invalidEpisodeId);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await Assert.ThrowsAnyAsync<ArgumentException>(action);
     }
 
     public void Dispose()

@@ -1,0 +1,39 @@
+# Dependabot version updates.
+# Every merge to master that touches src/ publishes a NuGet release (see .github/workflows/nuget.yml),
+# so updates are grouped to keep the number of PRs (and releases) low.
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: deps
+    ignore:
+      # Flurl.Http 4 is a breaking rewrite (System.Text.Json by default, new HttpTest API);
+      # moving to it needs a manual migration.
+      - dependency-name: Flurl.Http
+        update-types:
+          - version-update:semver-major
+    groups:
+      test-packages:
+        patterns:
+          - xunit*
+          - AutoFixture
+      dependencies:
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - '*'

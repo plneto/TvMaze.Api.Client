@@ -1,5 +1,4 @@
-﻿using FluentAssertions;
-using Flurl.Http.Testing;
+﻿using Flurl.Http.Testing;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Constants;
 using TvMaze.Api.Client.Exceptions;
@@ -32,8 +31,8 @@ public class RateLimitingStrategyTests : IDisposable
         };
 
         // assert
-        await action.Should().ThrowAsync<UnexpectedResponseStatusException>();
-        _httpTest.CallLog.Count.Should().Be(beforeCount + 1);
+        await Assert.ThrowsAnyAsync<UnexpectedResponseStatusException>(action);
+        Assert.Equal(beforeCount + 1, _httpTest.CallLog.Count);
     }
 
     [Fact]
@@ -52,8 +51,8 @@ public class RateLimitingStrategyTests : IDisposable
         };
 
         // assert
-        await action.Should().ThrowAsync<UnexpectedResponseStatusException>();
-        _httpTest.CallLog.Count.Should().Be(beforeCount + expectedRetries + 1);
+        await Assert.ThrowsAnyAsync<UnexpectedResponseStatusException>(action);
+        Assert.Equal(beforeCount + expectedRetries + 1, _httpTest.CallLog.Count);
     }
 
     public void Dispose()

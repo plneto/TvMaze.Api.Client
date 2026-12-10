@@ -1,5 +1,4 @@
-﻿using FluentAssertions;
-using TvMaze.Api.Client.Configuration;
+﻿using TvMaze.Api.Client.Configuration;
 using Xunit;
 
 namespace TvMaze.Api.Client.Integration.Tests;
@@ -18,6 +17,6 @@ public class UpdatesEndpointIntegrationTests
     {
         var response = await _tvMazeClient.Updates.GetShowUpdatesAsync();
 
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 }

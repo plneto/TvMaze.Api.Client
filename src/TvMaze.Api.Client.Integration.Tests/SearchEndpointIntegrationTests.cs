@@ -1,4 +1,3 @@
-using FluentAssertions;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Models;
 using Xunit;
@@ -24,7 +23,8 @@ public class SearchEndpointIntegrationTests
         var response = await _tvMazeClient.Search.ShowSearchAsync(query);
 
         // assert
-        response.Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response);
+        Assert.NotEmpty(response);
     }
 
     [Fact]
@@ -37,7 +37,8 @@ public class SearchEndpointIntegrationTests
         var response = await _tvMazeClient.Search.ShowSearchAsync(query);
 
         // assert
-        response.Should().NotBeNull().And.BeEmpty();
+        Assert.NotNull(response);
+        Assert.Empty(response);
     }
 
     [Theory]
@@ -49,7 +50,7 @@ public class SearchEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Search.ShowSearchAsync(query);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentNullException>();
+        await Assert.ThrowsAnyAsync<ArgumentNullException>(action);
     }
 
     [Fact]
@@ -62,7 +63,8 @@ public class SearchEndpointIntegrationTests
         var response = await _tvMazeClient.Search.ShowSingleSearchAsync(query);
 
         // assert
-        response.Should().NotBeNull().And.Subject.As<Show>().Id.Should().Be(139);
+        Assert.NotNull(response);
+        Assert.Equal(139, response!.Id);
     }
 
     [Fact]
@@ -75,8 +77,10 @@ public class SearchEndpointIntegrationTests
         var response = await _tvMazeClient.Search.ShowSingleSearchAsync(query, ShowEmbeddingFlags.Episodes | ShowEmbeddingFlags.Cast);
 
         // assert
-        (response?.Embedded?.Cast).Should().NotBeNull().And.NotBeEmpty();
-        (response?.Embedded?.Episodes).Should().NotBeNull().And.NotBeEmpty();
+        Assert.NotNull(response?.Embedded?.Cast);
+        Assert.NotEmpty(response?.Embedded?.Cast);
+        Assert.NotNull(response?.Embedded?.Episodes);
+        Assert.NotEmpty(response?.Embedded?.Episodes);
     }
 
     [Fact]
@@ -89,7 +93,7 @@ public class SearchEndpointIntegrationTests
         var response = await _tvMazeClient.Search.ShowSingleSearchAsync(query);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 
     [Theory]
@@ -101,6 +105,6 @@ public class SearchEndpointIntegrationTests
         Func<Task> action = () => _tvMazeClient.Search.ShowSingleSearchAsync(query);
 
         // assert
-        await action.Should().ThrowAsync<ArgumentNullException>();
+        await Assert.ThrowsAnyAsync<ArgumentNullException>(action);
     }
 }
