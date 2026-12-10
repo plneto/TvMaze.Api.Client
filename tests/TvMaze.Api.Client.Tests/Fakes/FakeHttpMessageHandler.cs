@@ -20,6 +20,11 @@ public sealed class FakeHttpMessageHandler : HttpMessageHandler
 
     public List<Uri> Requests { get; } = [];
 
+    /// <summary>
+    /// Every request with its method, Authorization header and body (read when the request was sent).
+    /// </summary>
+    public List<RecordedRequest> RecordedRequests { get; } = [];
+
     public FakeHttpMessageHandler RespondWith(string body, int status = (int)HttpStatusCode.OK)
     {
         _responses.Enqueue(((HttpStatusCode)status, body));
@@ -29,9 +34,15 @@ public sealed class FakeHttpMessageHandler : HttpMessageHandler
     public FakeHttpMessageHandler RespondWithJson(object body, int status = (int)HttpStatusCode.OK) =>
         RespondWith(JsonSerializer.Serialize(body, JsonOptions), status);
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Requests.Add(request.RequestUri!);
+        RecordedRequests.Add(new RecordedRequest(
+            request.Method.Method,
+            request.RequestUri!,
+            request.Headers.Authorization?.ToString(),
+            request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken),
+            request.Content?.Headers.ContentType?.MediaType));
 
         var (status, body) = _responses.Count switch
         {
@@ -40,10 +51,12 @@ public sealed class FakeHttpMessageHandler : HttpMessageHandler
             _ => _responses.Dequeue(),
         };
 
-        return Task.FromResult(new HttpResponseMessage(status)
+        return new HttpResponseMessage(status)
         {
             RequestMessage = request,
             Content = new StringContent(body, Encoding.UTF8, "application/json"),
-        });
+        };
     }
 }
+
+public sealed record RecordedRequest(string Method, Uri Uri, string Authorization, string Body, string ContentType);

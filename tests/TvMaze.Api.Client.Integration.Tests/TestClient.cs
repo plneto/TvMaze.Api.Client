@@ -13,4 +13,7 @@ internal static class TestClient
     private static readonly HttpClient HttpClient = new();
 
     public static ITvMazeClient Create() => new TvMazeClient(HttpClient, new RetryRateLimitingStrategy());
+
+    public static ITvMazeUserClient CreateUserClient(string username, string apiKey) =>
+        new TvMazeUserClient(username, apiKey, HttpClient, new RetryRateLimitingStrategy());
 }
