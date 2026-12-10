@@ -21,6 +21,11 @@ public class Person
 
     public Image? Image { get; set; }
 
+    public int? Updated { get; set; }
+
     [JsonPropertyName("_links")]
     public Links? Links { get; set; }
+
+    [JsonPropertyName("_embedded")]
+    public PersonEmbeddings? Embedded { get; set; }
 }

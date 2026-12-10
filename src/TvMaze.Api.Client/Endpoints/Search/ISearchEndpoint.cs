@@ -25,4 +25,13 @@ public interface ISearchEndpoint
     /// <param name="embeddings">Additional information to include in the response.</param>
     /// <returns>Returns exactly one result, or no result at all.</returns>
     Task<Show?> ShowSingleSearchAsync(string query, ShowEmbeddingFlags embeddings = ShowEmbeddingFlags.None);
+
+    /// <summary>
+    /// Search through all the people in the TVmaze database by the person's name.
+    ///
+    /// https://www.tvmaze.com/api#people-search
+    /// </summary>
+    /// <param name="query">The person's name</param>
+    /// <returns>Returns a list of people with their match score.</returns>
+    Task<IEnumerable<PersonSearchResult>> PeopleSearchAsync(string query);
 }

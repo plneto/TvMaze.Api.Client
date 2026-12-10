@@ -34,6 +34,12 @@ public class Episode
 
     public Rating? Rating { get; set; }
 
+    /// <summary>
+    /// The episode's show. Only set by the country schedule (<c>/schedule</c>); other endpoints
+    /// embed the show in <see cref="Embedded"/> instead.
+    /// </summary>
+    public Show? Show { get; set; }
+
     [JsonPropertyName("_links")]
     public Links? Links { get; set; }
 

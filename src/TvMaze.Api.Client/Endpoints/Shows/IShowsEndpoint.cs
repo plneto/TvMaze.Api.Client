@@ -63,8 +63,9 @@ public interface IShowsEndpoint
     /// https://www.tvmaze.com/api#season-episodes
     /// </summary>
     /// <param name="seasonId">The season ID</param>
-    /// <returns>Returns a list of episodes in this season.</returns>
-    Task<IEnumerable<Episode>> GetSeasonEpisodesAsync(int seasonId);
+    /// <param name="embeddings">Additional information to include with each episode, e.g. its guest cast.</param>
+    /// <returns>Returns a list of episodes in this season, specials included.</returns>
+    Task<IEnumerable<Episode>> GetSeasonEpisodesAsync(int seasonId, EpisodeEmbeddingFlags embeddings = EpisodeEmbeddingFlags.None);
 
     /// <summary>
     /// Gets the show cast.
@@ -111,4 +112,33 @@ public interface IShowsEndpoint
     /// <returns>The shows on the requested page of the index.</returns>
     /// <remarks>The pages are based on IDs, so you cannot rely on getting a fixed amount of episodes until you reach the end, you only know you encountered the end, if you get an empty list.</remarks>
     Task<IEnumerable<Show>> GetShowsAsync(int page);
+
+    /// <summary>
+    /// The alternate episode orderings of a show, e.g. its DVD release order.
+    ///
+    /// https://www.tvmaze.com/api#show-alternate-lists
+    /// </summary>
+    /// <param name="showId">The show ID</param>
+    /// <returns>Returns the show's alternate lists, or an empty list if there is no show with this ID.</returns>
+    Task<IEnumerable<AlternateList>> GetShowAlternateListsAsync(int showId);
+
+    /// <summary>
+    /// Retrieve one alternate list.
+    ///
+    /// https://www.tvmaze.com/api#alternate-list
+    /// </summary>
+    /// <param name="alternateListId">The alternate list ID</param>
+    /// <param name="embedAlternateEpisodes">Include the list's alternate episodes.</param>
+    /// <returns>Returns the alternate list, or null if there is no alternate list with this ID.</returns>
+    Task<AlternateList?> GetAlternateListAsync(int alternateListId, bool embedAlternateEpisodes = false);
+
+    /// <summary>
+    /// The episodes of an alternate list, in the alternate order.
+    ///
+    /// https://www.tvmaze.com/api#alternate-episodes
+    /// </summary>
+    /// <param name="alternateListId">The alternate list ID</param>
+    /// <param name="embedEpisodes">Include the regular episodes each alternate episode corresponds to.</param>
+    /// <returns>Returns the alternate episodes, or an empty list if there is no alternate list with this ID.</returns>
+    Task<IEnumerable<AlternateEpisode>> GetAlternateEpisodesAsync(int alternateListId, bool embedEpisodes = false);
 }

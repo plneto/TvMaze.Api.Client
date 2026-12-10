@@ -1,4 +1,3 @@
-using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
@@ -14,7 +13,7 @@ public class EpisodesEndpointIntegrationTests
 
     public EpisodesEndpointIntegrationTests()
     {
-        _tvMazeClient = new TvMazeClient(new HttpClient(), new RetryRateLimitingStrategy());
+        _tvMazeClient = TestClient.Create();
     }
 
     [Theory]
@@ -56,5 +55,31 @@ public class EpisodesEndpointIntegrationTests
 
         // assert
         Assert.Null(response);
+    }
+
+    [Fact]
+    public async Task GetEpisodeGuestCastAsync_ValidParameter_Success()
+    {
+        var guestCast = (await _tvMazeClient.Episodes.GetEpisodeGuestCastAsync(1)).ToList();
+
+        Assert.NotEmpty(guestCast);
+        Assert.All(guestCast, cast => Assert.NotNull(cast.Person));
+        Assert.All(guestCast, cast => Assert.NotNull(cast.Character));
+    }
+
+    [Fact]
+    public async Task GetEpisodeGuestCrewAsync_ValidParameter_Success()
+    {
+        var guestCrew = (await _tvMazeClient.Episodes.GetEpisodeGuestCrewAsync(1)).ToList();
+
+        Assert.NotEmpty(guestCrew);
+        Assert.All(guestCrew, crew => Assert.False(string.IsNullOrEmpty(crew.GuestCrewType)));
+    }
+
+    [Fact]
+    public async Task GetEpisodeGuestCastAndCrewAsync_NotFound_ReturnsEmpty()
+    {
+        Assert.Empty(await _tvMazeClient.Episodes.GetEpisodeGuestCastAsync(int.MaxValue));
+        Assert.Empty(await _tvMazeClient.Episodes.GetEpisodeGuestCrewAsync(int.MaxValue));
     }
 }

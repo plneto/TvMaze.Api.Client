@@ -1,4 +1,4 @@
-﻿using TvMaze.Api.Client.Configuration;
+﻿
 using Xunit;
 
 namespace TvMaze.Api.Client.Integration.Tests;
@@ -9,7 +9,7 @@ public class LookupEndpointIntegrationTests
 
     public LookupEndpointIntegrationTests()
     {
-        _tvMazeClient = new TvMazeClient(new HttpClient(), new RetryRateLimitingStrategy());
+        _tvMazeClient = TestClient.Create();
     }
 
     [Fact]

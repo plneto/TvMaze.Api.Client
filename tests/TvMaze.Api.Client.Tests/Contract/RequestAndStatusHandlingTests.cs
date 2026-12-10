@@ -82,6 +82,86 @@ public class RequestAndStatusHandlingTests
             _handler.Requests.Select(u => u.AbsoluteUri));
     }
 
+    [Fact]
+    public async Task NewEndpoints_SendTheDocumentedUrls()
+    {
+        await _tvMazeClient.Search.PeopleSearchAsync("lauren");
+        await _tvMazeClient.Schedule.GetScheduleAsync();
+        await _tvMazeClient.Schedule.GetScheduleAsync("GB", new DateTime(2014, 12, 1));
+        await _tvMazeClient.Schedule.GetWebScheduleAsync();
+        await _tvMazeClient.Schedule.GetWebScheduleAsync(new DateTime(2020, 5, 29), "");
+        await _tvMazeClient.Schedule.GetWebScheduleAsync(new DateTime(2020, 5, 29), "US");
+        await _tvMazeClient.Schedule.GetFullScheduleAsync();
+        await _tvMazeClient.Shows.GetShowAlternateListsAsync(180);
+        await _tvMazeClient.Shows.GetAlternateListAsync(1);
+        await _tvMazeClient.Shows.GetAlternateListAsync(1, embedAlternateEpisodes: true);
+        await _tvMazeClient.Shows.GetAlternateEpisodesAsync(1);
+        await _tvMazeClient.Shows.GetAlternateEpisodesAsync(1, embedEpisodes: true);
+        await _tvMazeClient.Shows.GetSeasonEpisodesAsync(1, EpisodeEmbeddingFlags.GuestCast | EpisodeEmbeddingFlags.GuestCrew);
+        await _tvMazeClient.Episodes.GetEpisodeGuestCastAsync(1);
+        await _tvMazeClient.Episodes.GetEpisodeGuestCrewAsync(1);
+        await _tvMazeClient.People.GetPersonMainInformationAsync(1);
+        await _tvMazeClient.People.GetPersonMainInformationAsync(1, PersonEmbeddingFlags.CastCredits | PersonEmbeddingFlags.GuestCastCredits);
+        await _tvMazeClient.People.GetPersonCastCreditsAsync(1, CastCreditEmbeddingFlags.Show | CastCreditEmbeddingFlags.Character);
+        await _tvMazeClient.People.GetPersonCrewCreditsAsync(100);
+        await _tvMazeClient.People.GetPersonCrewCreditsAsync(100, embedShow: true);
+        await _tvMazeClient.People.GetPersonGuestCastCreditsAsync(1, GuestCastCreditEmbeddingFlags.Episode);
+        await _tvMazeClient.People.GetPeopleAsync(3);
+        await _tvMazeClient.Updates.GetShowUpdatesAsync();
+        await _tvMazeClient.Updates.GetShowUpdatesAsync(UpdatesSince.Week);
+        await _tvMazeClient.Updates.GetPersonUpdatesAsync();
+        await _tvMazeClient.Updates.GetPersonUpdatesAsync(UpdatesSince.Month);
+
+        Assert.Equal(
+            [
+                "https://api.tvmaze.com/search/people?q=lauren",
+                "https://api.tvmaze.com/schedule",
+                "https://api.tvmaze.com/schedule?country=GB&date=2014-12-01",
+                "https://api.tvmaze.com/schedule/web",
+                "https://api.tvmaze.com/schedule/web?date=2020-05-29&country=",
+                "https://api.tvmaze.com/schedule/web?date=2020-05-29&country=US",
+                "https://api.tvmaze.com/schedule/full",
+                "https://api.tvmaze.com/shows/180/alternatelists",
+                "https://api.tvmaze.com/alternatelists/1",
+                "https://api.tvmaze.com/alternatelists/1?embed=alternateepisodes",
+                "https://api.tvmaze.com/alternatelists/1/alternateepisodes",
+                "https://api.tvmaze.com/alternatelists/1/alternateepisodes?embed=episodes",
+                "https://api.tvmaze.com/seasons/1/episodes?embed[]=guestcast&embed[]=guestcrew",
+                "https://api.tvmaze.com/episodes/1/guestcast",
+                "https://api.tvmaze.com/episodes/1/guestcrew",
+                "https://api.tvmaze.com/people/1",
+                "https://api.tvmaze.com/people/1?embed[]=castcredits&embed[]=guestcastcredits",
+                "https://api.tvmaze.com/people/1/castcredits?embed[]=show&embed[]=character",
+                "https://api.tvmaze.com/people/100/crewcredits",
+                "https://api.tvmaze.com/people/100/crewcredits?embed=show",
+                "https://api.tvmaze.com/people/1/guestcastcredits?embed[]=episode",
+                "https://api.tvmaze.com/people?page=3",
+                "https://api.tvmaze.com/updates/shows",
+                "https://api.tvmaze.com/updates/shows?since=week",
+                "https://api.tvmaze.com/updates/people",
+                "https://api.tvmaze.com/updates/people?since=month",
+            ],
+            _handler.Requests.Select(u => Uri.UnescapeDataString(u.AbsoluteUri)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task NewEndpoints_InvalidIds_Throw(int invalidId)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.People.GetPersonMainInformationAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.People.GetPersonCastCreditsAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.People.GetPersonCrewCreditsAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.People.GetPersonGuestCastCreditsAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.Episodes.GetEpisodeGuestCastAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.Episodes.GetEpisodeGuestCrewAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.Shows.GetShowAlternateListsAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.Shows.GetAlternateListAsync(invalidId));
+        await Assert.ThrowsAsync<ArgumentException>(() => _tvMazeClient.Shows.GetAlternateEpisodesAsync(invalidId));
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => _tvMazeClient.Search.PeopleSearchAsync(" "));
+        Assert.Empty(_handler.Requests);
+    }
+
     [Theory]
     [InlineData("la casa de papél", "q=la%20casa%20de%20pap%C3%A9l")]
     [InlineData("law & order", "q=law%20%26%20order")]

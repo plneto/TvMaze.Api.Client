@@ -38,4 +38,16 @@ public class SearchEndpoint : ISearchEndpoint
 
         return _httpClient.GetAsync<Show>(ShowEmbeddings.AddQueryStringToUrl("singlesearch/shows".AppendQueryParam("q", query), embeddings));
     }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<PersonSearchResult>> PeopleSearchAsync(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            throw new ArgumentNullException(nameof(query));
+        }
+
+        var response = await _httpClient.GetAsync<IEnumerable<PersonSearchResult>>("search/people".AppendQueryParam("q", query));
+        return response ?? [];
+    }
 }

@@ -99,14 +99,14 @@ public class ShowsEndpoint : IShowsEndpoint
     }
 
     /// <inheritdoc />
-    public async Task<IEnumerable<Episode>> GetSeasonEpisodesAsync(int seasonId)
+    public async Task<IEnumerable<Episode>> GetSeasonEpisodesAsync(int seasonId, EpisodeEmbeddingFlags embeddings = EpisodeEmbeddingFlags.None)
     {
         if (seasonId <= 0)
         {
             throw new ArgumentException(nameof(seasonId));
         }
 
-        var response = await _httpClient.GetAsync<IEnumerable<Episode>>($"seasons/{seasonId}/episodes");
+        var response = await _httpClient.GetAsync<IEnumerable<Episode>>(EpisodeEmbeddings.AddQueryStringToUrl($"seasons/{seasonId}/episodes", embeddings));
         
         return response ?? [];
     }
@@ -172,6 +172,43 @@ public class ShowsEndpoint : IShowsEndpoint
 
         var response = await _httpClient.GetAsync<IEnumerable<Show>>("shows".AppendQueryParam(TvMazeQueryParameters.Page, page));
         
+        return response ?? [];
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<AlternateList>> GetShowAlternateListsAsync(int showId)
+    {
+        if (showId <= 0)
+        {
+            throw new ArgumentException(nameof(showId));
+        }
+
+        var response = await _httpClient.GetAsync<IEnumerable<AlternateList>>($"shows/{showId}/alternatelists");
+        return response ?? [];
+    }
+
+    /// <inheritdoc />
+    public Task<AlternateList?> GetAlternateListAsync(int alternateListId, bool embedAlternateEpisodes = false)
+    {
+        if (alternateListId <= 0)
+        {
+            throw new ArgumentException(nameof(alternateListId));
+        }
+
+        return _httpClient.GetAsync<AlternateList>(
+            $"alternatelists/{alternateListId}".AppendEmbed(embedAlternateEpisodes, "alternateepisodes"));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<AlternateEpisode>> GetAlternateEpisodesAsync(int alternateListId, bool embedEpisodes = false)
+    {
+        if (alternateListId <= 0)
+        {
+            throw new ArgumentException(nameof(alternateListId));
+        }
+
+        var response = await _httpClient.GetAsync<IEnumerable<AlternateEpisode>>(
+            $"alternatelists/{alternateListId}/alternateepisodes".AppendEmbed(embedEpisodes, "episodes"));
         return response ?? [];
     }
 }

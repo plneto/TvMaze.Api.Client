@@ -8,64 +8,71 @@ A client written in .NET/C# for the TVmaze API - https://www.tvmaze.com/api
 var client = new TvMazeClient();
 
 // Search for shows
-var searchResult = client.Search.ShowSearchAsync("query");
+var searchResult = await client.Search.ShowSearchAsync("query");
 
 // Get show main information
-var showInformation = client.Shows.GetShowMainInformationAsync(showId);
+var showInformation = await client.Shows.GetShowMainInformationAsync(showId);
+
+// Get a person with their cast credits
+var person = await client.People.GetPersonMainInformationAsync(personId, PersonEmbeddingFlags.CastCredits);
 ```
 
 ## Endpoints Implemented:
 
-### Search
-| Endpoint              | Status    |
-| --------------------- |:--------: |
-| Show Search           | ✅        |
-| Show Single Search    | ✅        |
-| Show Lookup           | ✅        |
-| People Search         | ❌        |
+All endpoints of the public [TVmaze API](https://www.tvmaze.com/api) are implemented.
 
-### Schedule
-| Endpoint             | Status    |
-| -------------------- |:---------:|
-| Web/Stream Schedule  | ❌        |
-| Full Schedule        | ✅        |
+### Search (`client.Search`, `client.Lookup`)
+| Endpoint              | Method                                        |
+| --------------------- | --------------------------------------------- |
+| Show Search           | `ShowSearchAsync`                             |
+| Show Single Search    | `ShowSingleSearchAsync`                       |
+| Show Lookup           | `GetShowByTvRageIdAsync`, `GetShowByTheTvdbIdAsync`, `GetShowByImdbIdAsync` |
+| People Search         | `PeopleSearchAsync`                           |
 
-### Shows
-| Endpoint              | Status    |
-| --------------------- |:---------:|
-| Show Main Information | ✅        |
-| Show Episode List     | ✅        |
-| Show Alternate List   | ❌        |
-| Episode By Number     | ✅        |
-| Episodes By Date      | ✅        |
-| Show Seasons          | ✅        |
-| Season Episodes       | ✅        |
-| Show Cast             | ✅        |
-| Show Crew             | ✅        |
-| Show AKA's            | ✅        |
-| Show Images           | ✅        |
-| Show Index            | ✅        |
+### Schedule (`client.Schedule`)
+| Endpoint             | Method                  |
+| -------------------- | ----------------------- |
+| Schedule             | `GetScheduleAsync`      |
+| Web/Stream Schedule  | `GetWebScheduleAsync`   |
+| Full Schedule        | `GetFullScheduleAsync`  |
 
-### Episodes
-| Endpoint                 | Status    |
-| ------------------------ |:---------:|
-| Episode Main Information | ✅        |
-| Episode Guest Cast       | ❌        |
-| Episode Guesst Crew      | ❌        |
+### Shows (`client.Shows`)
+| Endpoint              | Method                                  |
+| --------------------- | --------------------------------------- |
+| Show Main Information | `GetShowMainInformationAsync`           |
+| Show Episode List     | `GetShowEpisodeListAsync`               |
+| Show Alternate Lists  | `GetShowAlternateListsAsync`            |
+| Alternate List        | `GetAlternateListAsync`                 |
+| Alternate Episodes    | `GetAlternateEpisodesAsync`             |
+| Episode By Number     | `GetEpisodeByNumberAsync`               |
+| Episodes By Date      | `GetEpisodesByDateAsync`                |
+| Show Seasons          | `GetShowSeasonsAsync`                   |
+| Season Episodes       | `GetSeasonEpisodesAsync`                |
+| Show Cast             | `GetShowCastAsync`                      |
+| Show Crew             | `GetShowCrewAsync`                      |
+| Show AKA's            | `GetShowAkasAsync`                      |
+| Show Images           | `GetShowImagesAsync`                    |
+| Show Index            | `GetShowsAsync`                         |
 
+### Episodes (`client.Episodes`)
+| Endpoint                 | Method                            |
+| ------------------------ | --------------------------------- |
+| Episode Main Information | `GetEpisodeMainInformationAsync`  |
+| Episode Guest Cast       | `GetEpisodeGuestCastAsync`        |
+| Episode Guest Crew       | `GetEpisodeGuestCrewAsync`        |
 
-### People
-| Endpoint                  | Status    |
-| ------------------------- |:---------:|
-| Person Main Information   | ❌        |
-| Person Cast Credits       | ❌        |
-| Person Crew Credits       | ❌        |
-| Person Guest Cast Credits | ❌        |
-| Person Index              | ❌        |
+### People (`client.People`)
+| Endpoint                  | Method                             |
+| ------------------------- | ---------------------------------- |
+| Person Main Information   | `GetPersonMainInformationAsync`    |
+| Person Cast Credits       | `GetPersonCastCreditsAsync`        |
+| Person Crew Credits       | `GetPersonCrewCreditsAsync`        |
+| Person Guest Cast Credits | `GetPersonGuestCastCreditsAsync`   |
+| Person Index              | `GetPeopleAsync`                   |
 
-### Updates
-| Endpoint       | Status    |
-| -------------- |:---------:|
-| Show Updates   | ✅        |
-| Person Updates | ❌        |
+### Updates (`client.Updates`)
+| Endpoint       | Method                   |
+| -------------- | ------------------------ |
+| Show Updates   | `GetShowUpdatesAsync`    |
+| Person Updates | `GetPersonUpdatesAsync`  |
 
