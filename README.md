@@ -76,3 +76,39 @@ All endpoints of the public [TVmaze API](https://www.tvmaze.com/api) are impleme
 | Show Updates   | `GetShowUpdatesAsync`    |
 | Person Updates | `GetPersonUpdatesAsync`  |
 
+## User API (premium)
+
+TVmaze's [user API](https://static.tvmaze.com/apidoc/) works on behalf of one user: marked episodes, followed shows, people, networks and web channels, tags, votes and scrobbling. It needs the user's TVmaze username and API key, from their [dashboard](https://www.tvmaze.com/dashboard). Most endpoints require a [premium](https://www.tvmaze.com/premium) account; scrobbling works for every user.
+
+```c#
+var user = new TvMazeUserClient("username", "api key");
+
+// null if the credentials are invalid, otherwise None/Bronze/Silver/Gold
+var premium = await user.ValidateCredentialsAsync();
+
+await user.Follows.FollowShowAsync(82);
+var followed = await user.Follows.GetFollowedShowsAsync(embedShow: true);
+
+await user.MarkedEpisodes.MarkEpisodeAsync(4952, MarkType.Watched, DateTimeOffset.Now);
+await user.Votes.VoteForShowAsync(82, 9);
+
+// Mark several episodes at once; each item reports its own result
+var results = await user.Scrobble.ScrobbleShowEpisodesAsync(
+    ShowReference.TvMaze(82),
+    [ShowEpisodeScrobble.ByNumber(1, 1, MarkType.Watched), ShowEpisodeScrobble.ByNumber(1, 2, MarkType.Watched)]);
+```
+
+"Get" methods return `null` when the item isn't marked, followed or voted for. "Remove", "Unfollow" and "Delete" methods return `false` when there was nothing to remove. Invalid credentials (401) and invalid input (422) throw an `UnexpectedResponseStatusException` with TVmaze's error message.
+
+To get a user's API key without asking for their password, use `TvMazeAuthClient`. TVmaze emails the user a confirmation link:
+
+```c#
+var auth = new TvMazeAuthClient();
+var request = await auth.StartAuthenticationAsync("user@example.com");
+
+// Polls every 10 seconds until the user confirms; cancel the token to give up
+var confirmed = await auth.WaitForConfirmationAsync(request.Token!, cancellationToken: timeout.Token);
+var user = new TvMazeUserClient(confirmed.Username!, confirmed.ApiKey!);
+```
+
+The credentials are added to each request, not to the `HttpClient`, so one `HttpClient` can be shared by `TvMazeClient` and several `TvMazeUserClient` instances.
