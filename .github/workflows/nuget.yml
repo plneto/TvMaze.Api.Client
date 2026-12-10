@@ -17,6 +17,7 @@ on:
     branches:
       - master
     # Path filters only apply to branch pushes; tag pushes always run.
+    # Tests live in tests/, so test-only changes don't publish a release.
     paths:
       - 'src/**'
       - 'Directory.Build.props'
@@ -114,13 +115,13 @@ jobs:
           echo "Package version: $VERSION (release: $RELEASE, create tag: $CREATE_TAG)"
 
       - name: Restore dependencies
-        run: dotnet restore ./src/TvMaze.Api.Client.sln
+        run: dotnet restore ./TvMaze.Api.Client.slnx
 
       # -p:Version overrides the local X.Y.0-dev default (VersionPrefix/VersionSuffix in
       # Directory.Build.props), so the built DLLs carry the release version without -dev.
       - name: Build solution
         run: >
-          dotnet build ./src/TvMaze.Api.Client.sln
+          dotnet build ./TvMaze.Api.Client.slnx
           -c Release
           --no-restore
           -p:GeneratePackageOnBuild=false
@@ -130,7 +131,7 @@ jobs:
       - name: Run unit tests
         run: >
           dotnet test
-          --project ./src/TvMaze.Api.Client.Tests/TvMaze.Api.Client.Tests.csproj
+          --project ./tests/TvMaze.Api.Client.Tests/TvMaze.Api.Client.Tests.csproj
           -c Release
           --no-build
           --no-progress

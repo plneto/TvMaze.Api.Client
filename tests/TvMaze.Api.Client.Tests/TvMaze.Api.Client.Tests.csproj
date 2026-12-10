@@ -9,10 +9,9 @@
 
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.4" />
-    <PackageReference Include="AutoFixture" Version="4.18.1" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TvMaze.Api.Client\TvMaze.Api.Client.csproj" />
+    <ProjectReference Include="..\..\src\TvMaze.Api.Client\TvMaze.Api.Client.csproj" />
   </ItemGroup>
 </Project>

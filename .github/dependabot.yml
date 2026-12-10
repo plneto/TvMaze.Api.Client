@@ -1,7 +1,7 @@
 # Dependabot version updates.
 # Every merge to master that touches src/ publishes a NuGet release (see .github/workflows/nuget.yml),
 # so updates are grouped to keep the number of PRs (and releases) low. Each PR runs the unit tests,
-# including the contract tests in src/TvMaze.Api.Client.Tests/Contract, which feed raw TVmaze-style
+# including the contract tests in tests/TvMaze.Api.Client.Tests/Contract, which feed raw TVmaze-style
 # JSON through the real HttpClient/System.Text.Json stack and check the exact request URLs, to catch
 # behaviour changes (e.g. in the System.Text.Json package the netstandard2.0 build depends on).
 version: 2
@@ -18,7 +18,6 @@ updates:
       test-packages:
         patterns:
           - xunit*
-          - AutoFixture
       dependencies:
         patterns:
           - '*'

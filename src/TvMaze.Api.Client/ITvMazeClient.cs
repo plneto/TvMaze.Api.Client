@@ -1,5 +1,7 @@
 ﻿using TvMaze.Api.Client.Endpoints.Episodes;
 using TvMaze.Api.Client.Endpoints.Lookup;
+using TvMaze.Api.Client.Endpoints.People;
+using TvMaze.Api.Client.Endpoints.Schedule;
 using TvMaze.Api.Client.Endpoints.Search;
 using TvMaze.Api.Client.Endpoints.Shows;
 using TvMaze.Api.Client.Endpoints.Updates;
@@ -17,4 +19,8 @@ public interface ITvMazeClient
     IUpdatesEndpoint Updates { get; }
         
     ILookupEndpoint Lookup { get; }
+
+    IScheduleEndpoint Schedule { get; }
+
+    IPeopleEndpoint People { get; }
 }

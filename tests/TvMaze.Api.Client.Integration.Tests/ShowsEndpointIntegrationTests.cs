@@ -1,4 +1,3 @@
-using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
@@ -10,7 +9,7 @@ public class ShowsEndpointIntegrationTests
 
     public ShowsEndpointIntegrationTests()
     {
-        _tvMazeClient = new TvMazeClient(new HttpClient(), new RetryRateLimitingStrategy());
+        _tvMazeClient = TestClient.Create();
     }
 
     [Fact]
@@ -532,5 +531,50 @@ public class ShowsEndpointIntegrationTests
 
         // assert
         await Assert.ThrowsAnyAsync<ArgumentException>(action);
+    }
+
+    [Fact]
+    public async Task GetSeasonEpisodesAsync_WithGuestCastAndCrew_Success()
+    {
+        var episodes = (await _tvMazeClient.Shows.GetSeasonEpisodesAsync(1, EpisodeEmbeddingFlags.GuestCast | EpisodeEmbeddingFlags.GuestCrew)).ToList();
+
+        Assert.NotEmpty(episodes);
+        Assert.Contains(episodes, episode => episode.Embedded!.GuestCast.Any());
+        Assert.Contains(episodes, episode => episode.Embedded!.GuestCrew.Any());
+    }
+
+    [Fact]
+    public async Task GetShowAlternateListsAsync_ValidParameter_Success()
+    {
+        // Firefly has a DVD release order.
+        var lists = (await _tvMazeClient.Shows.GetShowAlternateListsAsync(180)).ToList();
+
+        Assert.Contains(lists, list => list.DvdRelease);
+    }
+
+    [Fact]
+    public async Task GetAlternateListAsync_WithAlternateEpisodes_Success()
+    {
+        var list = await _tvMazeClient.Shows.GetAlternateListAsync(1, embedAlternateEpisodes: true);
+
+        Assert.NotNull(list);
+        Assert.Equal(1, list.Id);
+        Assert.NotEmpty(list.Embedded!.AlternateEpisodes);
+    }
+
+    [Fact]
+    public async Task GetAlternateEpisodesAsync_WithEpisodes_Success()
+    {
+        var episodes = (await _tvMazeClient.Shows.GetAlternateEpisodesAsync(1, embedEpisodes: true)).ToList();
+
+        Assert.NotEmpty(episodes);
+        Assert.All(episodes, episode => Assert.NotEmpty(episode.Embedded!.Episodes));
+    }
+
+    [Fact]
+    public async Task AlternateLists_NotFound_ReturnNullOrEmpty()
+    {
+        Assert.Null(await _tvMazeClient.Shows.GetAlternateListAsync(int.MaxValue));
+        Assert.Empty(await _tvMazeClient.Shows.GetAlternateEpisodesAsync(int.MaxValue));
     }
 }

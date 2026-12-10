@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using TvMaze.Api.Client.Models;
 
@@ -22,5 +23,29 @@ public class EpisodesEndpoint : IEpisodesEndpoint
         }
 
         return _httpClient.GetAsync<Episode>(EpisodeEmbeddings.AddQueryStringToUrl($"episodes/{episodeId}", embeddings));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<Cast>> GetEpisodeGuestCastAsync(int episodeId)
+    {
+        if (episodeId <= 0)
+        {
+            throw new ArgumentException(nameof(episodeId));
+        }
+
+        var response = await _httpClient.GetAsync<IEnumerable<Cast>>($"episodes/{episodeId}/guestcast");
+        return response ?? [];
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<GuestCrew>> GetEpisodeGuestCrewAsync(int episodeId)
+    {
+        if (episodeId <= 0)
+        {
+            throw new ArgumentException(nameof(episodeId));
+        }
+
+        var response = await _httpClient.GetAsync<IEnumerable<GuestCrew>>($"episodes/{episodeId}/guestcrew");
+        return response ?? [];
     }
 }

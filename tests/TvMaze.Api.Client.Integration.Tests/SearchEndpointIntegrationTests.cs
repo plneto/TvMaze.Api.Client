@@ -1,4 +1,3 @@
-using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
@@ -10,7 +9,7 @@ public class SearchEndpointIntegrationTests
 
     public SearchEndpointIntegrationTests()
     {
-        _tvMazeClient = new TvMazeClient(new HttpClient(), new RetryRateLimitingStrategy());
+        _tvMazeClient = TestClient.Create();
     }
 
     [Fact]
@@ -106,5 +105,19 @@ public class SearchEndpointIntegrationTests
 
         // assert
         await Assert.ThrowsAnyAsync<ArgumentNullException>(action);
+    }
+
+    [Fact]
+    public async Task PeopleSearchAsync_ValidParameter_Success()
+    {
+        var results = (await _tvMazeClient.Search.PeopleSearchAsync("mike vogel")).ToList();
+
+        Assert.Contains(results, result => result.Person?.Id == 1);
+    }
+
+    [Fact]
+    public async Task PeopleSearchAsync_NoMatch_ReturnsEmpty()
+    {
+        Assert.Empty(await _tvMazeClient.Search.PeopleSearchAsync("zzzzqqqxxxyyy"));
     }
 }

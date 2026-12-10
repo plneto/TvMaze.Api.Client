@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path=".github/dependabot.yml" />
+    <File Path=".github/workflows/nuget.yml" />
+    <File Path="Directory.Build.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TvMaze.Api.Client/TvMaze.Api.Client.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TvMaze.Api.Client.Integration.Tests/TvMaze.Api.Client.Integration.Tests.csproj" />
+    <Project Path="tests/TvMaze.Api.Client.Tests/TvMaze.Api.Client.Tests.csproj" />
+  </Folder>
+</Solution>

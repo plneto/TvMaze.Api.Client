@@ -1,6 +1,6 @@
 using System.Net;
-using AutoFixture;
 using TvMaze.Api.Client.Tests.Fakes;
+using TvMaze.Api.Client.Tests.TestData;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
@@ -8,13 +8,11 @@ namespace TvMaze.Api.Client.Tests;
 
 public class LookupEndpointTests
 {
-    private readonly Fixture _fixture;
     private readonly FakeHttpMessageHandler _handler;
     private readonly ITvMazeClient _tvMazeClient;
 
     public LookupEndpointTests()
     {
-        _fixture = new Fixture();
         _handler = new FakeHttpMessageHandler();
         _tvMazeClient = new TvMazeClient(new HttpClient(_handler));
     }
@@ -23,7 +21,7 @@ public class LookupEndpointTests
     public async Task GetShowByTvRageIdAsync_ValidId_CallsCorrectUrl()
     {
         // arrange
-        var tvRageId = _fixture.Create<int>();
+        const int tvRageId = 24493;
 
         // act
         await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
@@ -36,8 +34,8 @@ public class LookupEndpointTests
     public async Task GetShowByTvRageIdAsync_ValidId_ReturnsExpectedShow()
     {
         // arrange
-        var tvRageId = _fixture.Create<int>();
-        var expectedShow = _fixture.Build<Show>().Without(x => x.Embedded).Create();
+        const int tvRageId = 24493;
+        var expectedShow = SampleModels.Show();
 
         _handler.RespondWithJson(expectedShow, (int)HttpStatusCode.OK);
 
@@ -52,7 +50,7 @@ public class LookupEndpointTests
     public async Task GetShowByTvRageIdAsync_ValidIdNotFound_ReturnsNull()
     {
         // arrange
-        var tvRageId = _fixture.Create<int>();
+        const int tvRageId = 24493;
 
         _handler.RespondWithJson("Not Found", (int)HttpStatusCode.NotFound);
 

@@ -2,6 +2,7 @@ using System.Net.Http;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Endpoints.Episodes;
 using TvMaze.Api.Client.Endpoints.Lookup;
+using TvMaze.Api.Client.Endpoints.People;
 using TvMaze.Api.Client.Endpoints.Schedule;
 using TvMaze.Api.Client.Endpoints.Search;
 using TvMaze.Api.Client.Endpoints.Shows;
@@ -37,6 +38,7 @@ public class TvMazeClient : ITvMazeClient
         Updates = new UpdatesEndpoint(tvMazeHttpClient);
         Lookup = new LookupEndpoint(tvMazeHttpClient);
         Schedule = new ScheduleEndpoint(tvMazeHttpClient);
+        People = new PeopleEndpoint(tvMazeHttpClient);
     }
 
     public ISearchEndpoint Search { get; }
@@ -50,4 +52,6 @@ public class TvMazeClient : ITvMazeClient
     public ILookupEndpoint Lookup { get; }
 
     public IScheduleEndpoint Schedule { get; }
+
+    public IPeopleEndpoint People { get; }
 }
