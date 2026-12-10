@@ -1,6 +1,8 @@
 # Dependabot version updates.
 # Every merge to master that touches src/ publishes a NuGet release (see .github/workflows/nuget.yml),
-# so updates are grouped to keep the number of PRs (and releases) low.
+# so updates are grouped to keep the number of PRs (and releases) low. Each PR runs the unit tests,
+# including the contract tests in src/TvMaze.Api.Client.Tests/Contract, which push raw TVmaze-style
+# JSON and requests through the real Flurl.Http/Newtonsoft.Json/Polly stack to catch behaviour changes.
 version: 2
 
 updates:
