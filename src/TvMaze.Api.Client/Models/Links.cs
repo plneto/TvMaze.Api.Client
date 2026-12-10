@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace TvMaze.Api.Client.Models;
 
@@ -6,9 +6,9 @@ public class Links
 {
     public Self? Self { get; set; }
 
-    [JsonProperty("previousepisode")]
+    [JsonPropertyName("previousepisode")]
     public PreviousEpisode? PreviousEpisode { get; set; }
 
-    [JsonProperty("nextepisode")]
+    [JsonPropertyName("nextepisode")]
     public NextEpisode? NextEpisode { get; set; }
 }

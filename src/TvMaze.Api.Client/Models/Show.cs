@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace TvMaze.Api.Client.Models;
 
@@ -47,9 +47,9 @@ public class Show
 
     public int Updated { get; set; }
 
-    [JsonProperty("_links")]
+    [JsonPropertyName("_links")]
     public Links? Links { get; set; }
 
-    [JsonProperty("_embedded")]
+    [JsonPropertyName("_embedded")]
     public ShowEmbeddings? Embedded { get; set; }
 }

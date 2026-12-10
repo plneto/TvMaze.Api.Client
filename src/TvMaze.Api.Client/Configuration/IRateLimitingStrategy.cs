@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Flurl.Http;
+using System.Net.Http;
 
 namespace TvMaze.Api.Client.Configuration;
 
@@ -15,5 +15,5 @@ public interface IRateLimitingStrategy
     /// </summary>
     /// <param name="action">The function that sends the HTTP Request.</param>
     /// <returns>The response from the API.</returns>
-    Task<IFlurlResponse> ExecuteAsync(Func<Task<IFlurlResponse>> action);
+    Task<HttpResponseMessage> ExecuteAsync(Func<Task<HttpResponseMessage>> action);
 }

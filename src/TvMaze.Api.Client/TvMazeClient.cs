@@ -1,5 +1,4 @@
 using System.Net.Http;
-using Flurl.Http;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Endpoints.Episodes;
 using TvMaze.Api.Client.Endpoints.Lookup;
@@ -12,8 +11,6 @@ namespace TvMaze.Api.Client;
 
 public class TvMazeClient : ITvMazeClient
 {
-    private const string BaseApiUrl = "https://api.tvmaze.com/";
-
     public TvMazeClient()
         : this(new HttpClient(), null)
     {
@@ -31,17 +28,8 @@ public class TvMazeClient : ITvMazeClient
             rateLimitingStrategy = new ThrowExceptionRateLimitingStrategy();
         }
 
-        var flurlClient = new FlurlClient(httpClient);
-
-        // Caller didn't provide the base address.
-        if (flurlClient.BaseUrl == null)
-        {
-            flurlClient.BaseUrl = BaseApiUrl;
-        }
-
-        flurlClient.AllowAnyHttpStatus();
-
-        var tvMazeHttpClient = new TvMazeHttpClient(flurlClient, rateLimitingStrategy);
+        // Requests go to httpClient.BaseAddress if the caller set one, otherwise to the TVmaze API.
+        var tvMazeHttpClient = new TvMazeHttpClient(httpClient, rateLimitingStrategy);
 
         Search = new SearchEndpoint(tvMazeHttpClient);
         Shows = new ShowsEndpoint(tvMazeHttpClient);

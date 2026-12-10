@@ -1,16 +1,16 @@
-using Flurl.Http.Testing;
 using TvMaze.Api.Client.Models;
+using TvMaze.Api.Client.Tests.Fakes;
 using Xunit;
 
 namespace TvMaze.Api.Client.Tests.Contract;
 
 /// <summary>
 /// Contract tests: raw JSON shaped like real TVmaze responses goes through the real
-/// Flurl.Http + Newtonsoft.Json stack. Unlike tests that serialize a fixture with the same
+/// HttpClient + System.Text.Json stack. Unlike tests that serialize a fixture with the same
 /// serializer that reads it back, these fail when a dependency upgrade changes how JSON is
 /// mapped (property names, _links/_embedded, string enums, dates, nulls, dictionaries).
 /// </summary>
-public class ResponseDeserializationTests : IDisposable
+public class ResponseDeserializationTests
 {
     private const string ShowJson =
         """
@@ -106,13 +106,18 @@ public class ResponseDeserializationTests : IDisposable
         }
         """;
 
-    private readonly HttpTest _httpTest = new();
-    private readonly ITvMazeClient _tvMazeClient = new TvMazeClient();
+    private readonly FakeHttpMessageHandler _handler = new();
+    private readonly ITvMazeClient _tvMazeClient;
+
+    public ResponseDeserializationTests()
+    {
+        _tvMazeClient = new TvMazeClient(new HttpClient(_handler));
+    }
 
     [Fact]
     public async Task Show_FullPayload_MapsEveryField()
     {
-        _httpTest.RespondWith(ShowJson);
+        _handler.RespondWith(ShowJson);
 
         var show = await _tvMazeClient.Shows.GetShowMainInformationAsync(
             1, ShowEmbeddingFlags.Episodes | ShowEmbeddingFlags.PreviousEpisode | ShowEmbeddingFlags.Cast);
@@ -178,7 +183,7 @@ public class ResponseDeserializationTests : IDisposable
     [InlineData("insignificant_special", EpisodeType.InsignificantSpecial)]
     public async Task Episode_TypeString_MapsToEnum(string jsonType, EpisodeType expected)
     {
-        _httpTest.RespondWith($$"""{ "id": 1, "season": 1, "number": null, "type": "{{jsonType}}" }""");
+        _handler.RespondWith($$"""{ "id": 1, "season": 1, "number": null, "type": "{{jsonType}}" }""");
 
         var episode = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(1);
 
@@ -190,7 +195,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task Episode_EmbeddedShow_IsMapped()
     {
-        _httpTest.RespondWith(
+        _handler.RespondWith(
             """
             {
               "id": 1, "season": 1, "number": 1, "type": "regular",
@@ -209,7 +214,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task Seasons_AreMapped()
     {
-        _httpTest.RespondWith(
+        _handler.RespondWith(
             """
             [
               {
@@ -235,7 +240,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task Crew_IsMapped()
     {
-        _httpTest.RespondWith("""[ { "type": "Creator", "person": { "id": 3, "name": "Brian K. Vaughan" } } ]""");
+        _handler.RespondWith("""[ { "type": "Creator", "person": { "id": 3, "name": "Brian K. Vaughan" } } ]""");
 
         var crew = Assert.Single(await _tvMazeClient.Shows.GetShowCrewAsync(1));
 
@@ -246,7 +251,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task Images_TypeStringAndResolutions_AreMapped()
     {
-        _httpTest.RespondWith(
+        _handler.RespondWith(
             """
             [
               {
@@ -276,7 +281,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task Akas_NullCountry_IsMapped()
     {
-        _httpTest.RespondWith(
+        _handler.RespondWith(
             """
             [
               { "name": "Под куполом", "country": { "name": "Russian Federation", "code": "RU", "timezone": "Asia/Kamchatka" } },
@@ -294,7 +299,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task ShowSearch_ScoreAndShow_AreMapped()
     {
-        _httpTest.RespondWith("""[ { "score": 0.9077, "show": { "id": 139, "name": "Girls" } } ]""");
+        _handler.RespondWith("""[ { "score": 0.9077, "show": { "id": 139, "name": "Girls" } } ]""");
 
         var result = Assert.Single(await _tvMazeClient.Search.ShowSearchAsync("girls"));
 
@@ -305,7 +310,7 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task ShowUpdates_DictionaryWithIntKeys_IsMapped()
     {
-        _httpTest.RespondWith("""{ "1": 1704794065, "2": 1704067200 }""");
+        _handler.RespondWith("""{ "1": 1704794065, "2": 1704067200 }""");
 
         var updates = (await _tvMazeClient.Updates.GetShowUpdatesAsync()).OrderBy(x => x.Id).ToList();
 
@@ -318,13 +323,11 @@ public class ResponseDeserializationTests : IDisposable
     [Fact]
     public async Task UnknownProperties_AreIgnored()
     {
-        _httpTest.RespondWith("""{ "id": 5, "name": "x", "someNewField": { "nested": [1, 2] }, "_links": { "self": { "href": "h" }, "other": {} } }""");
+        _handler.RespondWith("""{ "id": 5, "name": "x", "someNewField": { "nested": [1, 2] }, "_links": { "self": { "href": "h" }, "other": {} } }""");
 
         var show = await _tvMazeClient.Shows.GetShowMainInformationAsync(5);
 
         Assert.NotNull(show);
         Assert.Equal(5, show.Id);
     }
-
-    public void Dispose() => _httpTest.Dispose();
 }

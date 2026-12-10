@@ -1,5 +1,5 @@
 ﻿using System;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace TvMaze.Api.Client.Models;
 
@@ -13,6 +13,6 @@ public class Character
 
     public Image? Image { get; set; }
 
-    [JsonProperty("_links")]
+    [JsonPropertyName("_links")]
     public Links? Links { get; set; }
 }

@@ -1,4 +1,4 @@
-﻿using Flurl.Http.Testing;
+﻿using TvMaze.Api.Client.Tests.Fakes;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Constants;
 using TvMaze.Api.Client.Exceptions;
@@ -6,14 +6,14 @@ using Xunit;
 
 namespace TvMaze.Api.Client.Tests;
 
-public class RateLimitingStrategyTests : IDisposable
+public class RateLimitingStrategyTests
 {
-    private readonly HttpTest _httpTest;
+    private readonly FakeHttpMessageHandler _handler;
 
     public RateLimitingStrategyTests()
     {
-        _httpTest = new HttpTest();
-        _httpTest.RespondWith(string.Empty, HttpStatusCodes.TooManyAttempts);
+        _handler = new FakeHttpMessageHandler();
+        _handler.RespondWith(string.Empty, HttpStatusCodes.TooManyAttempts);
     }
         
     [Fact]
@@ -21,8 +21,8 @@ public class RateLimitingStrategyTests : IDisposable
     {
         // arrange
         var strategy = new ThrowExceptionRateLimitingStrategy();
-        var tvMazeClient = new TvMazeClient(new HttpClient(), strategy);
-        var beforeCount = _httpTest.CallLog.Count;
+        var tvMazeClient = new TvMazeClient(new HttpClient(_handler), strategy);
+        var beforeCount = _handler.Requests.Count;
 
         // act
         Func<Task> action = async () =>
@@ -32,7 +32,7 @@ public class RateLimitingStrategyTests : IDisposable
 
         // assert
         await Assert.ThrowsAnyAsync<UnexpectedResponseStatusException>(action);
-        Assert.Equal(beforeCount + 1, _httpTest.CallLog.Count);
+        Assert.Equal(beforeCount + 1, _handler.Requests.Count);
     }
 
     [Fact]
@@ -41,8 +41,8 @@ public class RateLimitingStrategyTests : IDisposable
         // arrange
         const int expectedRetries = 5;
         var strategy = new RetryRateLimitingStrategy(expectedRetries, TimeSpan.FromMilliseconds(1));
-        var tvMazeClient = new TvMazeClient(new HttpClient(), strategy);
-        var beforeCount = _httpTest.CallLog.Count;
+        var tvMazeClient = new TvMazeClient(new HttpClient(_handler), strategy);
+        var beforeCount = _handler.Requests.Count;
 
         // act
         Func<Task> action = async () =>
@@ -52,11 +52,6 @@ public class RateLimitingStrategyTests : IDisposable
 
         // assert
         await Assert.ThrowsAnyAsync<UnexpectedResponseStatusException>(action);
-        Assert.Equal(beforeCount + expectedRetries + 1, _httpTest.CallLog.Count);
-    }
-
-    public void Dispose()
-    {
-        _httpTest?.Dispose();
+        Assert.Equal(beforeCount + expectedRetries + 1, _handler.Requests.Count);
     }
 }

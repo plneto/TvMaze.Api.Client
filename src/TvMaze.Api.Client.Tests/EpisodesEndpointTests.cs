@@ -1,22 +1,22 @@
 using System.Net;
 using AutoFixture;
-using Flurl.Http.Testing;
+using TvMaze.Api.Client.Tests.Fakes;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
 namespace TvMaze.Api.Client.Tests;
 
-public class EpisodesEndpointTests : IDisposable
+public class EpisodesEndpointTests
 {
     private readonly Fixture _fixture;
-    private readonly HttpTest _httpTest;
+    private readonly FakeHttpMessageHandler _handler;
     private readonly ITvMazeClient _tvMazeClient;
 
     public EpisodesEndpointTests()
     {
         _fixture = new Fixture();
-        _httpTest = new HttpTest();
-        _tvMazeClient = new TvMazeClient();
+        _handler = new FakeHttpMessageHandler();
+        _tvMazeClient = new TvMazeClient(new HttpClient(_handler));
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class EpisodesEndpointTests : IDisposable
         await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
 
         // assert
-        _httpTest.ShouldHaveCalled($"*/episodes/{episodeId}");
+        Assert.EndsWith($"/episodes/{episodeId}", Assert.Single(_handler.Requests).AbsoluteUri);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class EpisodesEndpointTests : IDisposable
         var episodeId = _fixture.Create<int>();
         var expectedEpisode = _fixture.Build<Episode>().Without(x => x.Embedded).Create();
 
-        _httpTest.RespondWithJson(expectedEpisode, (int)HttpStatusCode.OK);
+        _handler.RespondWithJson(expectedEpisode, (int)HttpStatusCode.OK);
 
         // act
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
@@ -54,7 +54,7 @@ public class EpisodesEndpointTests : IDisposable
         // arrange
         var episodeId = _fixture.Create<int>();
 
-        _httpTest.RespondWithJson("Not Found", (int)HttpStatusCode.NotFound);
+        _handler.RespondWithJson("Not Found", (int)HttpStatusCode.NotFound);
 
         // act
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
@@ -74,10 +74,5 @@ public class EpisodesEndpointTests : IDisposable
 
         // assert
         await Assert.ThrowsAnyAsync<ArgumentException>(action);
-    }
-
-    public void Dispose()
-    {
-        _httpTest.Dispose();
     }
 }

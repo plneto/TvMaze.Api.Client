@@ -1,5 +1,5 @@
 ﻿using System;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace TvMaze.Api.Client.Models;
 
@@ -17,13 +17,13 @@ public class Episode
 
     public int? Number { get; set; }
 
-    [JsonProperty("airdate")]
+    [JsonPropertyName("airdate")]
     public string? AirDate { get; set; }
 
-    [JsonProperty("airtime")]
+    [JsonPropertyName("airtime")]
     public string? AirTime { get; set; }
 
-    [JsonProperty("airstamp")]
+    [JsonPropertyName("airstamp")]
     public DateTimeOffset? AirStamp { get; set; }
 
     public int? Runtime { get; set; }
@@ -34,9 +34,9 @@ public class Episode
 
     public Rating? Rating { get; set; }
 
-    [JsonProperty("_links")]
+    [JsonPropertyName("_links")]
     public Links? Links { get; set; }
 
-    [JsonProperty("_embedded")]
+    [JsonPropertyName("_embedded")]
     public EpisodeEmbeddings? Embedded { get; set; }
 }

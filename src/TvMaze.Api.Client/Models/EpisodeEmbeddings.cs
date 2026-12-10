@@ -1,5 +1,4 @@
-﻿using Flurl;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using TvMaze.Api.Client.Extensions;
 
@@ -20,7 +19,7 @@ public class EpisodeEmbeddings
             return url;
         }
 
-        return url.SetQueryParam(TvMazeQueryParameters.EmbedArray, embeddingFlags
+        return url.AppendQueryParams(TvMazeQueryParameters.EmbedArray, embeddingFlags
             .GetSelectedFlags(EpisodeEmbeddingFlags.None)
             .Select(flag => EmbeddingValueMapping[flag]));
     }

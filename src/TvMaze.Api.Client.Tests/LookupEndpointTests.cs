@@ -1,22 +1,22 @@
 using System.Net;
 using AutoFixture;
-using Flurl.Http.Testing;
+using TvMaze.Api.Client.Tests.Fakes;
 using TvMaze.Api.Client.Models;
 using Xunit;
 
 namespace TvMaze.Api.Client.Tests;
 
-public class LookupEndpointTests : IDisposable
+public class LookupEndpointTests
 {
     private readonly Fixture _fixture;
-    private readonly HttpTest _httpTest;
+    private readonly FakeHttpMessageHandler _handler;
     private readonly ITvMazeClient _tvMazeClient;
 
     public LookupEndpointTests()
     {
         _fixture = new Fixture();
-        _httpTest = new HttpTest();
-        _tvMazeClient = new TvMazeClient();
+        _handler = new FakeHttpMessageHandler();
+        _tvMazeClient = new TvMazeClient(new HttpClient(_handler));
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class LookupEndpointTests : IDisposable
         await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
 
         // assert
-        _httpTest.ShouldHaveCalled($"*/lookup/shows?tvrage={tvRageId}");
+        Assert.EndsWith($"/lookup/shows?tvrage={tvRageId}", Assert.Single(_handler.Requests).AbsoluteUri);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class LookupEndpointTests : IDisposable
         var tvRageId = _fixture.Create<int>();
         var expectedShow = _fixture.Build<Show>().Without(x => x.Embedded).Create();
 
-        _httpTest.RespondWithJson(expectedShow, (int)HttpStatusCode.OK);
+        _handler.RespondWithJson(expectedShow, (int)HttpStatusCode.OK);
 
         // act
         var response = await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
@@ -54,7 +54,7 @@ public class LookupEndpointTests : IDisposable
         // arrange
         var tvRageId = _fixture.Create<int>();
 
-        _httpTest.RespondWithJson("Not Found", (int)HttpStatusCode.NotFound);
+        _handler.RespondWithJson("Not Found", (int)HttpStatusCode.NotFound);
 
         // act
         var response = await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
@@ -100,10 +100,5 @@ public class LookupEndpointTests : IDisposable
 
         // assert
         await Assert.ThrowsAnyAsync<ArgumentNullException>(action);
-    }
-
-    public void Dispose()
-    {
-        _httpTest.Dispose();
     }
 }
