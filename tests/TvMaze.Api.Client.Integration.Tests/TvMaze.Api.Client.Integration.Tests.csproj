@@ -12,7 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\TvMaze.Api.Client\TvMaze.Api.Client.csproj" />
+      <ProjectReference Include="..\..\src\TvMaze.Api.Client\TvMaze.Api.Client.csproj" />
     </ItemGroup>
 
 </Project>
