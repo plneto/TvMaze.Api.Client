@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using TvMaze.Api.Client.Extensions;
 using TvMaze.Api.Client.Models;
 
 namespace TvMaze.Api.Client.Endpoints.Lookup;
@@ -43,6 +44,6 @@ public class LookupEndpoint : ILookupEndpoint
             throw new ArgumentNullException(nameof(imdbId));    
         }
 
-        return _httpClient.GetAsync<Show>($"lookup/shows?imdb={imdbId}");
+        return _httpClient.GetAsync<Show>("lookup/shows".AppendQueryParam("imdb", imdbId));
     }
 }

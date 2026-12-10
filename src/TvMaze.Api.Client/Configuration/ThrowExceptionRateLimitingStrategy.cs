@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Net;
 using System.Threading.Tasks;
-using Flurl.Http;
+using System.Net.Http;
 using TvMaze.Api.Client.Constants;
 using TvMaze.Api.Client.Exceptions;
 
@@ -14,12 +14,13 @@ namespace TvMaze.Api.Client.Configuration;
 public class ThrowExceptionRateLimitingStrategy : IRateLimitingStrategy
 {
     /// <inheritdoc />
-    public async Task<IFlurlResponse> ExecuteAsync(Func<Task<IFlurlResponse>> action)
+    public async Task<HttpResponseMessage> ExecuteAsync(Func<Task<HttpResponseMessage>> action)
     {
         var response = await action();
 
-        if (response.StatusCode == HttpStatusCodes.TooManyAttempts)
+        if ((int)response.StatusCode == HttpStatusCodes.TooManyAttempts)
         {
+            response.Dispose();
             throw new UnexpectedResponseStatusException(
                 "Reached rate limit of the API.",
                 (HttpStatusCode)HttpStatusCodes.TooManyAttempts);

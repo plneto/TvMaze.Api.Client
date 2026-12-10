@@ -1,4 +1,3 @@
-using FluentAssertions;
 using TvMaze.Api.Client.Configuration;
 using TvMaze.Api.Client.Models;
 using Xunit;
@@ -28,8 +27,8 @@ public class EpisodesEndpointIntegrationTests
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
 
         // assert
-        response.Should().NotBeNull();
-        response.Type.Should().Be(expectedType);
+        Assert.NotNull(response);
+        Assert.Equal(expectedType, response.Type);
     }
 
     [Fact]
@@ -42,7 +41,8 @@ public class EpisodesEndpointIntegrationTests
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId, EpisodeEmbeddingFlags.Show);
 
         // assert
-        (response?.Embedded?.Show).Should().NotBeNull().And.Subject.As<Show>().Id.Should().Be(1);
+        Assert.NotNull(response?.Embedded?.Show);
+        Assert.Equal(1, response!.Embedded!.Show!.Id);
     }
 
     [Fact]
@@ -55,6 +55,6 @@ public class EpisodesEndpointIntegrationTests
         var response = await _tvMazeClient.Episodes.GetEpisodeMainInformationAsync(episodeId);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 }

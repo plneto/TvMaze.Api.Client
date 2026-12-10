@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Flurl;
+using System.Globalization;
+using TvMaze.Api.Client.Extensions;
 using TvMaze.Api.Client.Models;
 
 namespace TvMaze.Api.Client.Endpoints.Shows;
@@ -37,7 +38,7 @@ public class ShowsEndpoint : IShowsEndpoint
         var url = $"shows/{showId}/episodes";
         if (includeSpecials)
         {
-            url = url.SetQueryParam(TvMazeQueryParameters.Specials, TvMazeQueryParameters.ValueTrue);
+            url = url.AppendQueryParam(TvMazeQueryParameters.Specials, TvMazeQueryParameters.ValueTrue);
         }
 
         var response = await _httpClient.GetAsync<IEnumerable<Episode>>(url);
@@ -79,7 +80,7 @@ public class ShowsEndpoint : IShowsEndpoint
             throw new ArgumentException(nameof(date));
         }
 
-        var response = await _httpClient.GetAsync<IEnumerable<Episode>>($"shows/{showId}/episodesbydate?date={date:yyyy-MM-dd}");
+        var response = await _httpClient.GetAsync<IEnumerable<Episode>>($"shows/{showId}/episodesbydate?date={date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
         
         return response ?? [];
     }
@@ -169,7 +170,7 @@ public class ShowsEndpoint : IShowsEndpoint
             throw new ArgumentException(nameof(page));
         }
 
-        var response = await _httpClient.GetAsync<IEnumerable<Show>>("shows".SetQueryParam(TvMazeQueryParameters.Page, page));
+        var response = await _httpClient.GetAsync<IEnumerable<Show>>("shows".AppendQueryParam(TvMazeQueryParameters.Page, page));
         
         return response ?? [];
     }

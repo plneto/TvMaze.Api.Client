@@ -1,12 +1,12 @@
-﻿using System.Runtime.Serialization;
+﻿using System.Text.Json.Serialization;
 
 namespace TvMaze.Api.Client.Models;
 
 public enum EpisodeType
 {
     Regular,
-    [EnumMember(Value = "significant_special")]
+    [JsonStringEnumMemberName("significant_special")]
     SignificantSpecial,
-    [EnumMember(Value = "insignificant_special")]
+    [JsonStringEnumMemberName("insignificant_special")]
     InsignificantSpecial
 }

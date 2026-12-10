@@ -1,13 +1,13 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json.Serialization;
 
 namespace TvMaze.Api.Client.Models;
 
 public class Externals
 {
-    [JsonProperty("tvrage")]
+    [JsonPropertyName("tvrage")]
     public int? TvRage { get; set; }
         
-    [JsonProperty("thetvdb")]
+    [JsonPropertyName("thetvdb")]
     public int? TheTvdb { get; set; }
         
     public string? Imdb { get; set; }

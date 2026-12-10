@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TvMaze.Api.Client.Extensions;
 using TvMaze.Api.Client.Models;
 
 namespace TvMaze.Api.Client.Endpoints.Search;
@@ -22,7 +23,7 @@ public class SearchEndpoint : ISearchEndpoint
             throw new ArgumentNullException(nameof(query));
         }
 
-        var response = await _httpClient.GetAsync<IEnumerable<ShowSearchResult>>($"search/shows?q={query}");
+        var response = await _httpClient.GetAsync<IEnumerable<ShowSearchResult>>("search/shows".AppendQueryParam("q", query));
 
         return response ?? [];
     }
@@ -35,6 +36,6 @@ public class SearchEndpoint : ISearchEndpoint
             throw new ArgumentNullException(nameof(query));
         }
 
-        return _httpClient.GetAsync<Show>(ShowEmbeddings.AddQueryStringToUrl($"singlesearch/shows?q={query}", embeddings));
+        return _httpClient.GetAsync<Show>(ShowEmbeddings.AddQueryStringToUrl("singlesearch/shows".AppendQueryParam("q", query), embeddings));
     }
 }

@@ -1,5 +1,4 @@
-﻿using FluentAssertions;
-using TvMaze.Api.Client.Configuration;
+﻿using TvMaze.Api.Client.Configuration;
 using Xunit;
 
 namespace TvMaze.Api.Client.Integration.Tests;
@@ -24,7 +23,7 @@ public class LookupEndpointIntegrationTests
         var response = await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
             
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -37,7 +36,7 @@ public class LookupEndpointIntegrationTests
         var response = await _tvMazeClient.Lookup.GetShowByTvRageIdAsync(tvRageId);
 
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
         
     [Fact]
@@ -50,7 +49,7 @@ public class LookupEndpointIntegrationTests
         var response = await _tvMazeClient.Lookup.GetShowByTheTvdbIdAsync(theTvdbId);
             
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -63,7 +62,7 @@ public class LookupEndpointIntegrationTests
         var response = await _tvMazeClient.Lookup.GetShowByTheTvdbIdAsync(theTvdbId);
             
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
         
     [Fact]
@@ -76,7 +75,7 @@ public class LookupEndpointIntegrationTests
         var response = await _tvMazeClient.Lookup.GetShowByImdbIdAsync(imdbId);
             
         // assert
-        response.Should().NotBeNull();
+        Assert.NotNull(response);
     }
 
     [Fact]
@@ -89,6 +88,6 @@ public class LookupEndpointIntegrationTests
         var response = await _tvMazeClient.Lookup.GetShowByImdbIdAsync(imdbId);
             
         // assert
-        response.Should().BeNull();
+        Assert.Null(response);
     }
 }

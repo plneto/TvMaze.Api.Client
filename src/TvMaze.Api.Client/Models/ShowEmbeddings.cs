@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Flurl;
 using TvMaze.Api.Client.Extensions;
 
 namespace TvMaze.Api.Client.Models;
@@ -19,14 +18,14 @@ public class ShowEmbeddings
             { ShowEmbeddingFlags.Images, "images" },
         };
 
-    public static Url AddQueryStringToUrl(Url url, ShowEmbeddingFlags embeddingFlags)
+    public static string AddQueryStringToUrl(string url, ShowEmbeddingFlags embeddingFlags)
     {
         if (embeddingFlags == ShowEmbeddingFlags.None)
         {
             return url;
         }
 
-        return url.SetQueryParam(TvMazeQueryParameters.EmbedArray, embeddingFlags
+        return url.AppendQueryParams(TvMazeQueryParameters.EmbedArray, embeddingFlags
             .GetSelectedFlags(ShowEmbeddingFlags.None)
             .Select(flag => EmbeddingValueMapping[flag]));
     }
